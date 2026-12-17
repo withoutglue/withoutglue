@@ -15,6 +15,22 @@ Can a frozen video foundation model predict what a cyclist will do at an interse
 - 51–56 % macro accuracy (chance 25 %), plus a seen vs. unseen intersection analysis showing
   how much of it comes from location familiarity
 
+**[An end-to-end MLOps pipeline that maps floods from Sentinel-1 radar images, built on Databricks Free Edition.](https://github.com/withoutglue/sar-flood-mlops)** 
+Radar sees through clouds and works at night, so it is the main tool for mapping floods while they happen. This project trains a small model that finds water in each pixel. Around it is a pipeline that keeps the model trustworthy in production:
+
+- Versioned data: append-only Dataset versions, with a manifest logged in every MLflow run.
+- Statistical promotion: a Challenger becomes Champion only if a paired bootstrap shows it beats both the current Champion and an Otsu baseline. Rollback is tested.
+- Daily batch inference: new images are cut into tiles and predicted. Permanent water (JRC) is subtracted, and the job writes flood polygons with full lineage.
+- Monitoring: input drift (PSI on pooled backscatter histograms), prediction drift, and performance on simulated label batches. A dashboard and SQL alerts sit on top.
+- Retraining: monitoring writes retrain requests, and a retraining job fine-tunes the model, gates it and closes the requests.
+- Raw satellite processing: raw Sentinel-1 downloads are turned into model-ready images, matched to the training data within 1 dB median difference. It runs on an HPC cluster (Slurm) or a laptop.
+
+Results. The U-Net beats the baseline clearly on the official test split (IoU 0.66 vs 0.38). On a flood that no model saw during training, it is not shown to be better. So the gate kept the simple baseline in production. That was the gate doing its job: a
+pipeline that refuses to promote a model without evidence.
+
+Stack: Python · PyTorch · MLflow · Unity Catalog · Databricks Asset Bundles · Spatial SQL · sarsen · rasterio · GitHub Actions · Slurm
+
+
 ### Experience
 
 **City of Helsinki** (2025–2026): Technical Intern ×2, Project Researcher
